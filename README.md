@@ -41,6 +41,10 @@ Entries are numbered from 1 in file order and matched by exact name. A changed f
 
 This is a partial structural check. It ignores other settings such as working directories, tool permissions and input definitions. It cannot establish client compatibility, server safety or identical runtime behavior. Reports can reveal counts and which fields changed. Review before sharing.
 
+## Moving settings to Codex?
+
+[Convert simple JSON profiles to TOML and make a backup](MIGRATION.md). The separate migration utility only writes to unused paths. Use sanitized inputs. Exported files can contain sensitive data.
+
 ## Contribute
 
 Run python -m unittest -v from the repository root. For a bug report include a minimal invented example, Python version, expected result and actual exit code. Never attach real client profiles, secrets or private paths.
