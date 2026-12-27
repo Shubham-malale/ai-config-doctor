@@ -1,0 +1,9 @@
+{
+ "name":"ai-config-doctor-mcp","displayName":"AI Config Doctor for MCP","publisher":"Shubham-malale",
+ "version":"0.1.0","license":"MIT","engines":{"vscode":"^1.85.0"},
+ "description":"Check the active MCP JSON profile for configuration mistakes offline. No server execution or value logging.",
+ "categories":["Linters"],"main":"./extension.js","files":["extension.js","check.js","README.md","LICENSE"],
+ "repository":{"type":"git","url":"https://github.com/Shubham-malale/ai-config-doctor.git"},
+ "contributes":{"commands":[{"command":"aiConfigDoctor.inspect","title":"AI Config Doctor: Check MCP JSON"}]},
+ "scripts":{"test":"node --test check.test.js"}
+}

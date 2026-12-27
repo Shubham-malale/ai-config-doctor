@@ -5,7 +5,10 @@ import os
 from pathlib import Path
 import tomllib
 
-import doctor
+if __package__:
+    from . import doctor
+else:
+    import doctor
 
 
 def quote(text):

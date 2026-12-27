@@ -1,0 +1,1 @@
+"""Offline MCP configuration tools."""

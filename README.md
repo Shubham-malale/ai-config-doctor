@@ -2,6 +2,17 @@
 
 Does the same MCP server start with different arguments in two editors? Compare Codex TOML, VS Code JSON and Claude Desktop JSON without starting a server. The report shows entry numbers and changed field names. It omits server names, paths and values.
 
+## Interactive checker and VS Code
+
+[Try the browser checker](https://shubham-malale.github.io/ai-config-doctor/) with the synthetic profiles. For offline use open index.html from a checkout with check.js and demo.js beside it.
+
+In VS Code, install the VSIX from the [release assets](https://github.com/Shubham-malale/ai-config-doctor/releases/latest) using Extensions > Install from VSIX. Open a strict JSON file and run **AI Config Doctor: Check MCP JSON** in the Command Palette. It checks the current buffer on demand, including unsaved edits. The editor and browser check a single JSON profile, up to 1,048,576 UTF-16 code units. Neither starts servers. Use the Python CLI for TOML and comparison.
+
+## Install the Python commands
+
+With Python 3.11+ in a virtual environment, run python -m pip install . from this checkout or install the wheel from the release. Run ai-config-doctor --help and ai-config-migrate --help. For migration use only sanitized input and a fresh output path.
+
+
 ## Run the example
 
 Python 3.11 or newer. No packages, account or API keys required.
