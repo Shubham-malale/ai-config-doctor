@@ -1,0 +1,1 @@
+{"servers":{"notes":{"type":"stdio","command":"sample-notes","args":["--readonly"]},"docs":{"type":"http","url":"https://example.org/mcp"}}}
