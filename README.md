@@ -2,15 +2,27 @@
 
 Does the same MCP server start with different arguments in two editors? Compare Codex TOML, VS Code JSON and Claude Desktop JSON without starting a server. The report shows entry numbers and changed field names. It omits server names, paths and values.
 
+[Follow the two-file walkthrough](GUIDE.md) to reproduce a changed argument and check the fix.
+
 ## Interactive checker and VS Code
 
-[Try the browser checker](https://shubham-malale.github.io/ai-config-doctor/) with the synthetic profiles. For offline use open index.html from a checkout with check.js and demo.js beside it.
+[Try the browser checker](https://shubham-malale.github.io/ai-config-doctor/) with the synthetic profiles. For offline use open index.html from a checkout with check.js, compare.js and demo.js beside it.
 
-In VS Code, install the VSIX from the [release assets](https://github.com/Shubham-malale/ai-config-doctor/releases/latest) using Extensions > Install from VSIX. Open a strict JSON file and run **AI Config Doctor: Check MCP JSON** in the Command Palette. It checks the current buffer on demand, including unsaved edits. The editor and browser check a single JSON profile, up to 1,048,576 UTF-16 code units. Neither starts servers. Use the Python CLI for TOML and comparison.
+[Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.ai-config-doctor-mcp) or install the VSIX from the [release assets](https://github.com/Shubham-malale/ai-config-doctor/releases/latest) using Extensions > Install from VSIX. Open a strict JSON file and run **AI Config Doctor: Check MCP JSON** in the Command Palette. It checks the current buffer on demand, including unsaved edits. The editor checks one strict JSON buffer. The browser also compares two profiles without uploading data. Each input is limited to 1,048,576 UTF-16 code units. Choose Compare two profiles to see changed argument lists.
+
+For the browser TOML subset use simple [mcp_servers.name] sections with quoted strings, string arrays and booleans on one line. Optional .env or .http_headers subtables must follow their server. Use the Python CLI for multiline settings, inline tables or complete Codex files. Both tools check a subset of server fields.
 
 ## Install the Python commands
 
-With Python 3.11+ in a virtual environment, run python -m pip install . from this checkout or install the wheel from the release. Run ai-config-doctor --help and ai-config-migrate --help. For migration use only sanitized input and a fresh output path.
+In a Python 3.11+ virtual environment install the [published package](https://pypi.org/project/ai-config-doctor-mcp/).
+
+~~~sh
+python -m pip install ai-config-doctor-mcp==0.1.0
+python -m ai_config_doctor.doctor --help
+python -m ai_config_doctor.migrate --help
+~~~
+
+If a Windows command launcher exits silently in a path containing #!, use the module commands above with the same arguments. They bypass the generated executable. Alternatively install from this checkout with python -m pip install . Run ai-config-doctor --help and ai-config-migrate --help. For migration use only sanitized input and a fresh output path.
 
 
 ## Run the example
