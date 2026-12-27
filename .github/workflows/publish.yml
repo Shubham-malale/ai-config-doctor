@@ -1,0 +1,51 @@
+name: Verify and publish AI Config Doctor 0.1.0
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish verified 0.1.0 files to PyPI
+        default: false
+permissions: {}
+concurrency: doctor-pypi-0-1-0
+jobs:
+  verify:
+    if: github.repository == 'Shubham-malale/ai-config-doctor' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download only the two tested release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0 --repo Shubham-malale/ai-config-doctor --dir dist --pattern ai_config_doctor_mcp-0.1.0-py3-none-any.whl --pattern ai_config_doctor_mcp-0.1.0.tar.gz
+          cd dist
+          sha256sum -c <<'EOF'
+          2f4f4d28e1d752bd604eea0e4a0ae4da1da8eab708ce107b85f7bc2a5d077a01  ai_config_doctor_mcp-0.1.0-py3-none-any.whl
+          9d06dd4c0ca293c7b87705e741eb62dbd3ef2365a24aa634f0ea66d2c9a2d503  ai_config_doctor_mcp-0.1.0.tar.gz
+          EOF
+      - name: Smoke test in a fresh environment
+        run: |
+          python3 -m venv check
+          check/bin/python -m pip install --no-index --no-deps dist/*.whl
+          check/bin/ai-config-doctor --help
+          check/bin/ai-config-migrate --help
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-packages
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    if: inputs.publish
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: verified-packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
