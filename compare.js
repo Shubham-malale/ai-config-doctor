@@ -2,6 +2,8 @@
 // Browser-only subset. Reject unfamiliar TOML syntax instead of interpreting it as JSON.
 const checkMcp = typeof module === "undefined" ? inspectProfile : require("./check");
 
+const checkTables = typeof module === "undefined" ? inspectEntries : checkMcp.inspectEntries;
+
 function codexTables(input) {
   const entries = Object.create(null);
   const seen = new Set();
@@ -59,7 +61,7 @@ function codexTables(input) {
     if (rest && !rest.startsWith("#")) fail();
     current[assignment[1]] = v;
   }
-  return {mcpServers:entries};
+  return Array.from(seen, name => [name,entries[name]]);
 }
 
 function fieldsOf(s) {
@@ -78,14 +80,12 @@ function reviewProfiles(first, second) {
     const label = i ? "B" : "A";
     if (text.length>1048576) return {issues:[label+" · Input too large."]};
     try {
-      const json = text.trimStart().startsWith("{") ? text : JSON.stringify(codexTables(text));
-      const result = checkMcp(json);
+      const keep = pairs => profiles.push(new Map(pairs.map(([name,s],j)=>
+        [name,{pos:label+(j+1),fields:fieldsOf(s)}])));
+      const result = text.trimStart().startsWith("{")
+        ? checkMcp(text,keep)
+        : checkTables(codexTables(text),keep);
       for(const error of result.issues) issues.push(label+" · "+error);
-      if (!result.issues.length) {
-        const obj = JSON.parse(json);
-        profiles.push(new Map(Object.entries(obj.servers ?? obj.mcpServers)
-          .map(([name,s],j)=>[name,{pos:label+(j+1),fields:fieldsOf(s)}])));
-      }
     } catch {
       issues.push(label+" · Unsupported or malformed format. Use strict JSON or simple Codex tables. Try the CLI for full TOML.");
     }

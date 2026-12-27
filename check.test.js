@@ -24,3 +24,29 @@ test("reject duplicates and unsupported syntax",()=>{
 });
 test("report both missing sides",()=>assert.deepEqual(review(toml,profile("notes").replace("PRIVATE","other")).issues,["A1 · Missing from B","B1 · Missing from A"]));
 test("special property names",()=>assert.deepEqual(review(toml.replace("PRIVATE","__proto__"),profile("notes").replace("PRIVATE","__proto__")).issues,[]));
+
+// A JS object's integer-like keys enumerate first even when written last.
+const numbered='{"servers":{"notes":{"command":"a"},"2":{"command":"b"}}}';
+test("numbered names keep source positions in validation",()=>{
+  assert.deepEqual(check(numbered.replace('"a"','null')).issues,
+    ["Entry 1 · Use a nonempty command."]);
+});
+test("report both file positions across JSON and TOML",()=>{
+  const changed='{"mcpServers":{"2":{"command":"b"},"notes":{"command":"c"}}}';
+  const source='[mcp_servers.notes]\ncommand="a"\n[mcp_servers.2]\ncommand="b"';
+  for (const input of [numbered,source]) {
+    assert.deepEqual(review(input,changed).issues,["A1 ↔ B2 · Changed command"]);
+    assert.deepEqual(review(changed,input).issues,["A2 ↔ B1 · Changed command"]);
+  }
+});
+test("only server keys contribute to numbering",()=>{
+  const input='{"inputs":[{"id":"other"}],"ser\\u0076ers":{"first":{"command":"a","env":{"2":"b"}},"0":{"command":"c"}},"other":{"x":{}}}';
+  assert.deepEqual(review(input,input.replace('"c"','"d"')).issues,
+    ["A2 ↔ B2 · Changed command"]);
+});
+test("blank inputs and credential-free numbering",()=>{
+  assert.ok(review("  ").issues.length);
+  const raw='[mcp_servers.PRIVATE]\ncommand=""\n[mcp_servers.3]\ncommand="b"';
+  assert.deepEqual(review(raw).issues,["A · Entry 1 · Use a nonempty command."]);
+  assert.deepEqual(Object.keys(check(numbered)).sort(),["count","issues"]);
+});
